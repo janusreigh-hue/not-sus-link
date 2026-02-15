@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>not suspicious link</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#111;
+  font-family:Arial, sans-serif;
+  overflow:hidden;
+}
+
+.frame{
+  width:600px;
+  height:600px;
+  background:#222;
+  border-radius:20px;
+  border:4px solid white;
+  position:relative;
+  overflow:hidden;
+  color:white;
+  text-align:center;
+}
+
+h1{
+  margin-top:20px;
+}
+
+button{
+  padding:12px 25px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  margin:10px;
+  transition:0.15s;
+}
+
+.hidden{ display:none; }
+
+.float{
+  position:absolute;
+  pointer-events:none;
+  user-select:none;
+  opacity:0.6;
+}
+
+/* AGGRESSIVE SHAKE */
+@keyframes shake{
+  0%{ transform:translate(0,0) rotate(0deg); }
+  20%{ transform:translate(-10px,6px) rotate(-3deg); }
+  40%{ transform:translate(10px,-6px) rotate(3deg); }
+  60%{ transform:translate(-10px,6px) rotate(-3deg); }
+  80%{ transform:translate(10px,-6px) rotate(3deg); }
+  100%{ transform:translate(0,0) rotate(0deg); }
+}
+.shake{
+  animation:shake 0.12s infinite;
+}
+
+/* Confetti */
+.confetti{
+  position:absolute;
+  width:8px;
+  height:8px;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="frame" id="frame">
+
+<h1 id="title">why did you click it?</h1>
+
+<div id="question1">
+  <button onclick="nextStep()">im bored</button>
+  <button onclick="nextStep()">im curious</button>
+</div>
+
+<div id="question2" class="hidden">
+  <h1 style="font-size:18px;">
+    dahil diyan libre moko ng kwek kwek and burger bukas dagdagan mo na ng milktea
+  </h1>
+  <button id="noBtn">ayaw ko nga</button>
+  <button id="yesBtn">sige basta ikaw!!</button>
+</div>
+
+</div>
+
+<script>
+const frame = document.getElementById("frame");
+const q1 = document.getElementById("question1");
+const q2 = document.getElementById("question2");
+const title = document.getElementById("title");
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+
+let yesScale = 1;
+let audioStarted = false;
+
+/* Question mark background */
+for(let i=0;i<40;i++){
+  let q = document.createElement("div");
+  q.className="float";
+  q.innerText="❓";
+  q.style.left=Math.random()*600+"px";
+  q.style.top=Math.random()*600+"px";
+  q.style.fontSize=(15+Math.random()*20)+"px";
+  frame.appendChild(q);
+}
+
+/* Web Audio: Ayayayaya emptiness */
+const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+function playAyayayaya(){
+  if(audioStarted) return;
+  audioStarted = true;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type="sawtooth";
+  osc.frequency.setValueAtTime(440,audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(120,audioCtx.currentTime+1.5);
+
+  gain.gain.setValueAtTime(0.2,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+1.5);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime+1.5);
+}
+
+/* Confetti explosion */
+function confettiBoom(){
+  for(let i=0;i<120;i++){
+    const c = document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*600+"px";
+    c.style.top=Math.random()*600+"px";
+    c.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+    frame.appendChild(c);
+
+    let vx=(Math.random()-0.5)*6;
+    let vy=Math.random()*6+2;
+
+    (function move(){
+      let x=parseFloat(c.style.left);
+      let y=parseFloat(c.style.top);
+      x+=vx;
+      y+=vy;
+      vy+=0.2;
+      c.style.left=x+"px";
+      c.style.top=y+"px";
+      if(y<600) requestAnimationFrame(move);
+      else c.remove();
+    })();
+  }
+}
+
+/* Proceed */
+function nextStep(){
+  alert("thank you for your answer pls click ok and proceed");
+  title.innerText="";
+  q1.classList.add("hidden");
+  q2.classList.remove("hidden");
+
+  document.querySelectorAll(".float").forEach(e=>e.remove());
+
+  const emojis=["🍔","🍢","🧋","😄","😋","🍟"];
+  for(let i=0;i<50;i++){
+    let e=document.createElement("div");
+    e.className="float";
+    e.innerText=emojis[Math.floor(Math.random()*emojis.length)];
+    e.style.left=Math.random()*600+"px";
+    e.style.top=Math.random()*600+"px";
+    e.style.fontSize=(16+Math.random()*24)+"px";
+    frame.appendChild(e);
+  }
+}
+
+/* No button chaos */
+function moveNo(){
+  let buffer=140,x,y;
+  do{
+    x=Math.random()*(600-noBtn.offsetWidth);
+    y=Math.random()*(600-noBtn.offsetHeight);
+  }while(
+    Math.abs(x-yesBtn.offsetLeft)<buffer &&
+    Math.abs(y-yesBtn.offsetTop)<buffer
+  );
+
+  noBtn.style.position="absolute";
+  noBtn.style.left=x+"px";
+  noBtn.style.top=y+"px";
+
+  yesScale+=0.25;
+  yesBtn.style.transform=`scale(${yesScale})`;
+  yesBtn.classList.add("shake");
+
+  playAyayayaya();
+}
+
+noBtn.addEventListener("mouseenter",moveNo);
+noBtn.addEventListener("click",moveNo);
+
+/* YES = chaos win */
+yesBtn.addEventListener("click",()=>{
+  confettiBoom();
+  alert("AYAYAYAYA 😭🎉");
+});
+</script>
+
+</body>
+</html>
